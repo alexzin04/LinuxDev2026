@@ -1,0 +1,53 @@
+--- a/maze.c
++++ b/maze.c
+@@ -1,7 +1,8 @@
++#include <errno.h>
++#include <limits.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+-#include <time.h>
+ 
+ #define MAX_SIZE 100
+ #define MAX_SIDE (2 * MAX_SIZE + 1)
+@@ -42,26 +43,35 @@
+ {
+     char *end;
+     long size;
++    unsigned long seed;
+ 
+-    if (argc != 3 || strlen(argv[1]) != 2 || argv[1][0] == argv[1][1]) {
+-        fprintf(stderr, "Usage: %s SYMBOLS SIZE\n", argv[0]);
++    if (argc != 4 || strlen(argv[2]) != 2 || argv[2][0] == argv[2][1]) {
++        fprintf(stderr, "Usage: %s SEED SYMBOLS SIZE\n", argv[0]);
+         return 1;
+     }
+ 
+-    size = strtol(argv[2], &end, 10);
++    errno = 0;
++    seed = strtoul(argv[1], &end, 10);
++    if (argv[1][0] < '0' || argv[1][0] > '9' ||
++        *end != '\0' || errno || seed > UINT_MAX) {
++        fprintf(stderr, "SEED must be an unsigned integer\n");
++        return 1;
++    }
++
++    size = strtol(argv[3], &end, 10);
+     if (*end != '\0' || size < 1 || size > MAX_SIZE) {
+         fprintf(stderr, "SIZE must be between 1 and %d\n", MAX_SIZE);
+         return 1;
+     }
+ 
+     side = 2 * size + 1;
+-    srand((unsigned)time(NULL));
++    srand((unsigned)seed);
+     memset(maze, '#', sizeof maze);
+     dig(1, 1);
+ 
+     for (int row = 0; row < side; ++row) {
+         for (int col = 0; col < side; ++col)
+-            putchar(maze[row][col] == '.' ? argv[1][0] : argv[1][1]);
++            putchar(maze[row][col] == '.' ? argv[2][0] : argv[2][1]);
+         putchar('\n');
+     }
+ 

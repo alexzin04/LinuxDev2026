@@ -1,0 +1,61 @@
+--- a/maze.c
++++ b/maze.c
+@@ -3,10 +3,11 @@
+ #include <string.h>
+ #include <time.h>
+ 
+-#define SIZE 6
+-#define SIDE (2 * SIZE + 1)
++#define MAX_SIZE 100
++#define MAX_SIDE (2 * MAX_SIZE + 1)
+ 
+-static char maze[SIDE][SIDE];
++static char maze[MAX_SIDE][MAX_SIDE];
++static int side;
+ 
+ static void dig(int row, int col)
+ {
+@@ -28,8 +29,8 @@
+         int next_row = row + dr[d];
+         int next_col = col + dc[d];
+ 
+-        if (next_row > 0 && next_row < SIDE - 1 &&
+-            next_col > 0 && next_col < SIDE - 1 &&
++        if (next_row > 0 && next_row < side - 1 &&
++            next_col > 0 && next_col < side - 1 &&
+             maze[next_row][next_col] == '#') {
+             maze[row + dr[d] / 2][col + dc[d] / 2] = '.';
+             dig(next_row, next_col);
+@@ -37,14 +38,29 @@
+     }
+ }
+ 
+-int main(void)
++int main(int argc, char *argv[])
+ {
++    char *end;
++    long size;
++
++    if (argc != 2) {
++        fprintf(stderr, "Usage: %s SIZE\n", argv[0]);
++        return 1;
++    }
++
++    size = strtol(argv[1], &end, 10);
++    if (*end != '\0' || size < 1 || size > MAX_SIZE) {
++        fprintf(stderr, "SIZE must be between 1 and %d\n", MAX_SIZE);
++        return 1;
++    }
++
++    side = 2 * size + 1;
+     srand((unsigned)time(NULL));
+     memset(maze, '#', sizeof maze);
+     dig(1, 1);
+ 
+-    for (int row = 0; row < SIDE; ++row) {
+-        for (int col = 0; col < SIDE; ++col)
++    for (int row = 0; row < side; ++row) {
++        for (int col = 0; col < side; ++col)
+             putchar(maze[row][col]);
+         putchar('\n');
+     }
